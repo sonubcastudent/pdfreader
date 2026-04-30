@@ -1,0 +1,168 @@
+<!-- best huaa hai  -->
+ 
+
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>PDF to Image Converter</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+text-align:center;
+background:#f4f6fb;
+}
+
+.upload{
+margin:40px auto;
+padding:40px;
+border:2px dashed #b8c2cc;
+width:500px;
+border-radius:10px;
+background:white;
+}
+
+#counter{
+font-size:18px;
+margin:20px;
+font-weight:bold;
+}
+
+#preview{
+
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+gap:20px;
+padding:20px;
+
+}
+
+.page{
+
+background:white;
+padding:15px;
+border-radius:10px;
+box-shadow:0 0 5px rgba(0,0,0,0.1);
+
+}
+
+canvas{
+width:100%;
+}
+
+button{
+
+margin-top:10px;
+padding:10px;
+background:#22a652;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>PDF to Image Converter</h2>
+
+<div class="upload">
+
+<input type="file" id="pdfUpload" accept="application/pdf">
+
+<p>Select PDF File</p>
+
+</div>
+
+<div id="counter"></div>
+
+<div id="preview"></div>
+
+<script>
+
+document.getElementById("pdfUpload").onchange=function(e){
+
+let file=e.target.files[0];
+
+let reader=new FileReader();
+
+reader.onload=function(){
+
+let typedarray=new Uint8Array(this.result);
+
+pdfjsLib.getDocument(typedarray).promise.then(function(pdf){
+
+let totalPages=pdf.numPages;
+
+document.getElementById("counter").innerText =
+"Total Pages: "+totalPages;
+
+let preview=document.getElementById("preview");
+
+preview.innerHTML="";
+
+for(let pageNum=1; pageNum<=totalPages; pageNum++){
+
+pdf.getPage(pageNum).then(function(page){
+
+let viewport=page.getViewport({scale:2});
+
+let canvas=document.createElement("canvas");
+let ctx=canvas.getContext("2d");
+
+canvas.height=viewport.height;
+canvas.width=viewport.width;
+
+page.render({
+canvasContext:ctx,
+viewport:viewport
+});
+
+let div=document.createElement("div");
+div.className="page";
+
+let btn=document.createElement("button");
+
+btn.innerText="Download Page "+page.pageNumber;
+
+btn.onclick=function(){
+
+let link=document.createElement("a");
+
+link.download="page-"+page.pageNumber+".png";
+
+link.href=canvas.toDataURL();
+
+link.click();
+
+};
+
+div.appendChild(canvas);
+div.appendChild(btn);
+
+preview.appendChild(div);
+
+});
+
+}
+
+});
+
+};
+
+reader.readAsArrayBuffer(file);
+
+}
+
+</script>
+
+</body>
+</html>
